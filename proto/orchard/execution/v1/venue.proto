@@ -46,6 +46,7 @@ message ExecutionEvent {
     VenueOrderUpdate order = 3;
     FillUpdate fill = 4;
     FeeUpdate fee = 5;
+    AccountSnapshot snapshot = 6;
   }
 }
 
@@ -79,6 +80,7 @@ message FeeUpdate {
 
 // ─── Account snapshot ───────────────────────────────────────────────
 
+// What the broker reports. Sent after every fill that its positions include.
 message AccountSnapshot {
   string account_id = 1;
   google.protobuf.Timestamp taken_at = 2;
