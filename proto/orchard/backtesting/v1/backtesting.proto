@@ -81,10 +81,9 @@ message BarEvent {
   double high = 4;
   double low = 5;
   double close = 6;
-  int64 volume = 7 [deprecated = true];
   double vwap = 8;
   int64 open_interest = 9;
-  double volume_units = 10;
+  double volume = 10;
 }
 
 message TickEvent {
@@ -93,8 +92,7 @@ message TickEvent {
   double bid = 3;
   double ask = 4;
   double last = 5;
-  int64 volume = 6 [deprecated = true];
-  double volume_units = 7;
+  double volume = 7;
 }
 
 message FillEvent {
@@ -102,7 +100,6 @@ message FillEvent {
   string client_order_id = 2;
   string symbol = 3;
   orchard.common.v1.Side side = 4;
-  int32 quantity = 5 [deprecated = true];
   double price = 6;
   double commission = 7;
   google.protobuf.Timestamp timestamp = 8;
@@ -113,8 +110,6 @@ message OrderStatusEvent {
   string order_id = 1;
   string client_order_id = 2;
   OrderState state = 3;
-  int32 filled_quantity = 4 [deprecated = true];
-  int32 remaining_quantity = 5 [deprecated = true];
   double average_price = 6;
   string message = 7;
   orchard.common.v1.DecimalValue filled_size = 8;
@@ -132,7 +127,6 @@ message PortfolioSnapshot {
 
 message PositionSnapshot {
   string symbol = 1;
-  int32 quantity = 2 [deprecated = true];
   double average_cost = 3;
   double market_price = 4;
   double unrealised_pnl = 5;
@@ -168,7 +162,6 @@ message PlaceOrder {
   string client_order_id = 1;
   string symbol = 2;
   orchard.common.v1.Side side = 3;
-  int32 quantity = 4 [deprecated = true];
   orchard.execution.v1.OrderType order_type = 5;
   double limit_price = 6;
   double stop_price = 7;
@@ -403,7 +396,6 @@ message TradeRecord {
   string trade_id = 1;
   string symbol = 2;
   orchard.common.v1.Side side = 3;
-  int32 quantity = 4 [deprecated = true];
   double entry_price = 5;
   double exit_price = 6;
   google.protobuf.Timestamp entry_time = 7;
