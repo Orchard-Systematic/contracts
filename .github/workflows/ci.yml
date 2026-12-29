@@ -21,7 +21,9 @@ jobs:
 
       - name: Buf breaking change detection
         if: github.event_name == 'pull_request'
-        run: buf breaking --against '.git#branch=main'
+        run: |
+          git fetch --no-tags --depth=1 origin main:main
+          buf breaking --against '.git#branch=main'
 
       - name: Buf generate
         run: buf generate
