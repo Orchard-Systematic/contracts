@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package orchard.execution.v1;
+
+import "google/protobuf/timestamp.proto";
+import "orchard/common/v1/common.proto";
+import "orchard/execution/v1/execution.proto";
+
+// Messages exchanged over Redis between the OMS and the venue execution
+// providers, encoded as protobuf JSON. Decimals are strings.
+
+// ─── Requests: OMS → venue ──────────────────────────────────────────
+
+message ExecutionRequest {
+  oneof request {
+    PlaceRequest place = 1;
+    CancelRequest cancel = 2;
+  }
+}
+
+message PlaceRequest {
+  string order_id = 1;            // OMS order ID, sent to the broker as its client reference
+  string account_id = 2;
+  string symbol = 3;
+  orchard.common.v1.Side side = 4;
+  OrderType order_type = 5;
+  TimeInForce time_in_force = 6;  // UNSPECIFIED = venue default
+  string quantity = 7;
+  string limit_price = 8;         // empty = none
+  string stop_price = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message CancelRequest {
+  string order_id = 1;
+  string account_id = 2;
+  string broker_order_id = 3;
+}
+
+// ─── Events: venue → OMS ────────────────────────────────────────────
+
+message ExecutionEvent {
+  string account_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  oneof event {
+    VenueOrderUpdate order = 3;
+    FillUpdate fill = 4;
+    FeeUpdate fee = 5;
+    AccountSnapshot snapshot = 6;
+  }
+}
+
+message VenueOrderUpdate {
+  string order_id = 1;
+  string broker_order_id = 2;
+  OrderStatus status = 3;
+  string filled_quantity = 4;
+  string average_price = 5;
+  string reason = 6;
+}
+
+message FillUpdate {
+  string execution_id = 1;
+  string order_id = 2;
+  string broker_order_id = 3;
+  string symbol = 4;
+  orchard.common.v1.Side side = 5;
+  string quantity = 6;
+  string price = 7;
+  string fee = 8;
+  string fee_currency = 9;
+}
+
+// A fee reported separately from its fill.
+message FeeUpdate {
+  string execution_id = 1;
+  string fee = 2;
+  string fee_currency = 3;
+}
+
+// ─── Account snapshot ───────────────────────────────────────────────
+
+// What the broker reports. Sent after every fill that its positions include.
+message AccountSnapshot {
+  string account_id = 1;
+  google.protobuf.Timestamp taken_at = 2;
+  repeated SnapshotPosition positions = 3;
+  repeated SnapshotBalance balances = 4;
+  string net_liquidation = 5;
+  string buying_power = 6;
+  string available_funds = 7;
+  string initial_margin = 8;
+  string maintenance_margin = 9;
+  string currency = 10;
+}
+
+message SnapshotPosition {
+  string symbol = 1;
+  string quantity = 2;
+  string average_cost = 3;        // empty = unknown
+}
+
+message SnapshotBalance {
+  string currency = 1;
+  string total = 2;
+  string available = 3;
+}

@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
   lint-and-generate:
@@ -20,7 +21,8 @@ jobs:
         run: buf lint
 
       - name: Buf breaking change detection
-        if: github.event_name == 'pull_request'
+        # The label marks a PR whose breaking changes are intended.
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'buf skip breaking')
         run: |
           git fetch --no-tags --depth=1 origin main:main
           buf breaking --against '.git#branch=main'
