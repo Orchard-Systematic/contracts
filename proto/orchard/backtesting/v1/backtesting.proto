@@ -304,7 +304,7 @@ enum BacktestState {
 }
 
 message SubmitBacktestRequest {
-  string strategy_name = 1;            // e.g. "momentum/trend_following"
+  string strategy_name = 1;            // e.g. "strategy-trend-following"
   string strategy_language = 2;        // "python", "csharp", "cpp"
   repeated string symbols = 3;
   google.protobuf.Timestamp start_time = 4;
